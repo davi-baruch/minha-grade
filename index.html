@@ -19,7 +19,7 @@ button.go{background:#0f6b40;border-color:#0f6b40;color:#fff}button:disabled{opa
 main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 select{width:100%}#lista{max-height:70vh;overflow:auto}
-.d{border-top:1px solid var(--line);padding:8px 0}.d div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.d small{color:var(--mut)}.d button{font-size:12px;padding:5px 9px}
+.d{border-top:1px solid var(--line);padding:8px 0}.d div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}summary{cursor:pointer;font-weight:700}.turma{flex-direction:column;border:1px solid var(--line);border-radius:8px;padding:8px}ul{margin:0;padding-left:18px;color:var(--mut)}a{color:var(--ac)}.d button{font-size:12px;padding:5px 9px}
 .wrap{overflow-x:auto}table{width:100%;min-width:700px;border-collapse:collapse;table-layout:fixed}
 th,td{border:1px solid var(--line);padding:4px;text-align:center}th small{display:block;color:var(--mut);font-weight:400}th:first-child{width:90px}
 .a{border:1px solid hsl(var(--c) 30% 38%);background:hsl(var(--c) 30% 15%);border-radius:8px;padding:6px;font-size:12px}.a span{display:block;color:var(--mut)}
@@ -27,7 +27,7 @@ th,td{border:1px solid var(--line);padding:4px;text-align:center}th small{displa
 </style>
 </head>
 <body>
-<header><div><h1>Monte sua grade</h1><p>Engenharia de Computação · IFPB Campina Grande · 2027.1</p></div>
+<header><div><h1>Monte sua grade</h1><p>Engenharia de Computação · IFPB Campina Grande · 2027.1</p><p><a href="https://horarios.cge.ifpb.edu.br/?modalidade=graduacao&amp;curso=5" target="_blank" rel="noopener">Ver horários no site original do IFPB ↗</a></p></div>
 <div><button id="pdf" class="go">Exportar PDF</button> <button id="xls" class="go">Exportar Excel</button> <button id="limpar">Limpar</button></div></header>
 <p id="msg" role="status"></p>
 <main><section><label for="per">Período do curso</label><select id="per"></select><div id="lista"></div></section>
@@ -61,18 +61,35 @@ function alternar(o){
  }
  salvar();desenhar();
 }
+const abertas=new Set();
+// junta aulas seguidas do mesmo dia em uma faixa; o intervalo não quebra a faixa
+function faixas(o){
+ const ordem=Object.keys(HORAS);
+ return DIAS.flatMap((dia,j)=>{
+  const g=[];
+  o.h.filter(h=>h[1]==j).map(h=>h[0]).sort((a,b)=>ordem.indexOf(a)-ordem.indexOf(b)).forEach(c=>{
+   const u=g[g.length-1];
+   if(u&&ordem.indexOf(c)==ordem.indexOf(u[u.length-1])+1&&c[0]==u[0][0])u.push(c);else g.push([c]);
+  });
+  return g.map(u=>dia+': '+HORAS[u[0]].split('–')[0]+' às '+HORAS[u[u.length-1]].split('–')[1]+' ('+u.length+(u.length>1?' aulas)':' aula)'));
+ });
+}
 function desenhar(){
  const L=$('lista');L.textContent='';
  const nomes=Object.keys(DB.m).filter(n=>DB.m[n][0]==per);
  if(per=='Outras')nomes.push(...new Set(DB.o.filter(o=>!DB.m[o.d]).map(o=>o.d)));
  nomes.forEach(n=>{
-  const d=el('div','',L);d.className='d';el('b',n,d);
-  const ofs=DB.o.filter(o=>o.d==n);
+  const d=el('details','',L);d.className='d';d.open=abertas.has(n);
+  d.ontoggle=()=>d.open?abertas.add(n):abertas.delete(n);
+  const ofs=DB.o.filter(o=>o.d==n),marcada=ofs.find(o=>sel.includes(id(o)));
+  el('summary',n+(marcada?' ✓':''),d);
   if(!ofs.length){el('p','Sem horário publicado em 2027.1',d);return}
   ofs.forEach(o=>{
-   const box=el('div','',d),on=sel.includes(id(o));
-   const b=el('button',(on?'Remover ':'Adicionar ')+turma(o).toLowerCase(),box);if(!on)b.className='go';b.onclick=()=>alternar(o);
-   el('small',o.h.map(h=>DIAS[h[1]].slice(0,3)+' '+h[0]).join(', '),box);
+   const box=el('div','',d),on=sel.includes(id(o));box.className='turma';
+   el('strong',turma(o),box);
+   const ul=el('ul','',box);
+   faixas(o).forEach(x=>el('li',x,ul));
+   const b=el('button',on?'Remover da grade':'Adicionar à grade',box);if(!on)b.className='go';b.onclick=()=>alternar(o);
   });
  });
  const t=$('t');t.textContent='';
