@@ -2,7 +2,7 @@
 
 Montador de grade de horários para Engenharia de Computação do IFPB, campus Campina Grande.
 
-**Site: ** https://minha-grade-ifpb.netlify.app/
+**Site:** https://minha-grade-ifpb.netlify.app/
 
 > Projeto de estudante, sem vínculo oficial com o IFPB. Confirme horários e pré-requisitos antes da matrícula.
 
