@@ -1,4 +1,4 @@
-# Minha grade
+# Minha grade IFPB
 
 Montador de grade de horários para Engenharia de Computação do IFPB, campus Campina Grande.
 
