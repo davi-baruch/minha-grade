@@ -9,9 +9,9 @@ Montador de grade de horários para Engenharia de Computação do IFPB, campus C
 ## O que faz
 - Lista as disciplinas por período, com turmas, professores, salas e horários de 2027.1.
 - Monta a grade semanal e bloqueia a inclusão de turmas com choque de horário.
-- Mostra a matriz curricular (2018), com pré-requisitos e disciplinas liberadas.
-- Exporta a grade em PDF e Excel.
-- Salva a seleção no próprio navegador (`localStorage`, chave `gradeEC`). Não há servidor nem cadastro.
+- Mostra a matriz curricular, com pré-requisitos e disciplinas liberadas.
+- Exporta a grade em PDF ou Excel.
+- Salva a seleção no próprio navegador (`localStorage`, chave `gradeEC`).
 
 ## Como usar
 1. Escolha o período e clique no nome da disciplina.
@@ -32,14 +32,6 @@ Montador de grade de horários para Engenharia de Computação do IFPB, campus C
 | `js/persistencia.js` | Leitura e gravação da seleção |
 | `js/exportar.js` | PDF e Excel |
 | `js/ui/` | Telas da grade e da matriz |
-
-Tecnologias: HTML, CSS e JavaScript (ES Modules), sem etapa de build. SheetJS, jsPDF, ícone e fontes vêm de CDN.
-
-## Rodar localmente
-```bash
-python -m http.server 8000
-```
-Abra `http://localhost:8000`. Abrir o `index.html` direto por `file://` não funciona.
 
 ## Dados
 Os horários vêm de [horarios.cge.ifpb.edu.br](https://horarios.cge.ifpb.edu.br/?modalidade=graduacao&curso=5), coletados em dezembro de 2026, e não se atualizam sozinhos. A cada semestre é preciso atualizar os JSON e os textos que citam 2027.1.
